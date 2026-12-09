@@ -1,0 +1,89 @@
+# macropad: a spare full keyboard (e.g. Logitech Pebble Keys 2 K380s) as the macro device.
+# ---------------------------------------------------------------------------
+# The whole keyboard is grabbed - do NOT use the keyboard you type on.
+# Key names in this mode: a-z, 0-9 (number row), f1-f24, space, enter, tab, esc,
+# bksp, del, ins, home, end, pgup, pgdn, left/right/up/down, shift, ctrl, alt,
+# cmd (= Win / Super), "-", "=", "[", "]", ";", "'", ",", ".", "/", "`", "\\".
+# Canonical names (DIGIT_1, LEFTSHIFT, KP_1 ...) also work. See example.yaml
+# (`macropad init`) for every action type.
+#
+# K380s tips:
+#  * Press Fn+Esc (Fn-lock) so the top row sends F1-F12 instead of media keys.
+#    On Windows the media keys never reach macropad (Interception only sees the
+#    keyboard collection), so this matters most there.
+#  * Quit Logi Options+ while macropad runs.
+#  * The three Easy-Switch keys change the keyboard's Bluetooth channel; they
+#    are handled inside the keyboard and cannot be bound.
+# ---------------------------------------------------------------------------
+
+device:
+  kind: keyboard
+  match:
+    # Run `macropad devices` (Linux/macOS: use the exact name shown) or
+    # `macropad identify` on Windows (use the vid/pid it prints), then replace this.
+    # Never match on vid 0x046d alone: that is every Logitech device, mouse included.
+    - {name: "K380s"}
+  backend: auto
+
+hud_key: space           # hold Space for the HUD; a quick tap still types a space
+passthrough_unbound: true
+macros_dir: macros
+
+timing:
+  hold_ms: 300
+  chord_ms: 60
+  hud_delay_ms: 200
+  context_poll_ms: 250
+
+hud:
+  layout: compact        # built-in preset approximating the K380s
+  scale: 0.55
+  position: bottom-center
+  opacity: 0.94
+
+profiles:
+  default:
+    description: Available everywhere
+    bindings:
+      # Media + volume on the right hand
+      "space+j": {keys: prevtrack, label: "⏮ Prev"}
+      "space+k": {keys: playpause, label: "⏯ Play"}
+      "space+l": {keys: nexttrack, label: "⏭ Next"}
+      "space+u": {keys: volumedown, label: "Vol -"}
+      "space+i": {keys: mute, label: Mute}
+      "space+o": {keys: volumeup, label: "Vol +"}
+      # Clipboard / editing on the left hand
+      "space+c": {keys: "mod+c", label: Copy}
+      "space+v": {keys: "mod+v", label: Paste}
+      "space+x": {keys: "mod+x", label: Cut}
+      "space+z": {keys: "mod+z", label: Undo}
+      "space+s": {keys: "mod+s", label: Save}
+      "space+t": {python: "demo_macros:clipboard_timestamp", label: Timestamp}
+      # Profile control
+      "space+esc": {profile: null, label: Auto profile}
+      # Taps / holds / chords work like on a numpad
+      "f1:hold": {keys: "mod+shift+s", label: Save as}
+      "q+w": {keys: "alt+f4", label: Close app}
+
+  code:
+    description: VS Code / JetBrains
+    match:
+      app: [code, Code.exe, com.microsoft.VSCode, idea64.exe, pycharm64.exe, idea, pycharm]
+    bindings:
+      "space+p": {keys: "mod+shift+p", label: Palette}
+      "space+f": {keys: "mod+p", label: Go to file}
+      "space+d": {keys: f5, label: Debug}
+      "space+grave": {keys: "mod+grave", label: Terminal}
+      "space+slash": {keys: "mod+slash", label: Comment}
+      "space+g": {shell: "git pull --rebase", wait: true, label: git pull}
+
+  browser:
+    description: Chrome / Firefox / Edge / Safari
+    match:
+      app: [chrome, firefox, msedge, com.google.Chrome, org.mozilla.firefox, com.apple.Safari]
+    bindings:
+      "space+left": {keys: "alt+left", label: Back}
+      "space+right": {keys: "alt+right", label: Forward}
+      "space+n": {keys: "mod+t", label: New tab}
+      "space+w": {keys: "mod+w", label: Close tab}
+      "space+r": {keys: "mod+shift+t", label: Reopen}

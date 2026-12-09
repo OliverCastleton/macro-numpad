@@ -1,0 +1,33 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and version
+      placeholder: Windows 11 24H2 / Ubuntu 24.04 (Wayland, GNOME) / macOS 15
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: "Logitech K380s over Bluetooth (from `macropad devices`)"
+  - type: input
+    id: version
+    attributes:
+      label: macro-numpad version
+      placeholder: "`macropad --version`"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Config snippet and `macropad run -v` log
+      description: Remove anything personal first (window titles can contain document names).
+      render: text

@@ -1,0 +1,7 @@
+# Lets members of the "input" group read keyboards and create the virtual
+# output keyboard, so macropad runs without root.
+#   sudo cp 99-macropad.rules /etc/udev/rules.d/
+#   sudo usermod -aG input $USER        # then log out and back in
+#   sudo udevadm control --reload && sudo udevadm trigger
+KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="input", OPTIONS+="static_node=uinput"
+SUBSYSTEM=="input", KERNEL=="event*", MODE="0660", GROUP="input"

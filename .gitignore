@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local runtime files (never commit real configs, logs or drivers)
+/config.yaml
+*.log
+*.bak
+*.tmp
+control.token
+interception.dll
+interception-download/
+/hud-preview.png
+/hud.png
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editors / OS / agent tools
+.idea/
+.vscode/
+.omc/
+.playwright-mcp/
+.DS_Store
+Thumbs.db

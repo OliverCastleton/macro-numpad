@@ -1,0 +1,13 @@
+# systemd user unit:  cp macropad.service ~/.config/systemd/user/ && systemctl --user enable --now macropad
+[Unit]
+Description=macropad numpad daemon
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/macropad run
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

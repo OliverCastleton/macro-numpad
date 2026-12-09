@@ -1,0 +1,131 @@
+# macropad configuration
+# ---------------------------------------------------------------------------
+# Trigger syntax (keys of `bindings`):
+#   "5"         tap of 5                       "5:hold"   hold 5 for timing.hold_ms
+#   "1+2"       chord: 1 and 2 pressed together (within timing.chord_ms)
+#   "0+5"       layer: 5 pressed while the HUD key (0) is held  -> shown on the HUD
+#   "0"         quick tap of the HUD key on its own
+# Key names: 0-9  dot  enter  plus  minus  mul  div  eq  num  bksp  esc  tab
+#
+# Action forms:
+#   "ctrl+shift+p"                         shorthand for {keys: ...}; "mod" = Cmd on macOS, Ctrl elsewhere
+#   {keys: "ctrl+k ctrl+s", label: ...}    space separated = sequence of combos
+#   {type: "text to type"}
+#   {shell: "command", wait: false, cwd: ~/x, env: {A: b}}
+#   {python: "module:function", args: {x: 1}}   module is imported from macros_dir
+#   {http: {url: ..., method: POST, json: {...}, headers: {...}}}
+#   {sequence: [action, {delay: 120}, action]}  (or a plain YAML list)
+#   {profile: video}  pin a profile   |   {profile: null}  back to automatic
+#   none              swallow the key (no pass-through)
+# Every action accepts `label:` (shown on the HUD).
+# ---------------------------------------------------------------------------
+
+device:
+  # Find these with `macropad devices` (Windows: `macropad identify`).
+  match:
+    - {vid: 0x1234, pid: 0x5678}        # 2.4 GHz dongle
+    # - {name: "BT5.0 Keyboard"}        # Bluetooth (Linux/macOS name; Windows: use vid/pid or hardware_id)
+  backend: auto                         # auto | evdev | interception | iohid | udp
+  ignore_keys: [num]                    # drop NumLock pulses some keypads inject
+
+hud_key: "0"
+passthrough_unbound: true               # unbound keys still type their number
+macros_dir: macros                      # relative to this file
+
+timing:
+  hold_ms: 300
+  chord_ms: 60
+  hud_delay_ms: 180
+  context_poll_ms: 250
+
+hud:
+  position: bottom-right                # bottom-right|bottom-left|top-right|top-left|center|bottom-center
+  margin: 40
+  opacity: 0.94
+  scale: 1.0
+  accent: "#7c3aed"
+  # layout:                             # override for non-standard keypads; repeat a key to span cells
+  #   - [num, div, mul, bksp]
+  #   - [7, 8, 9, minus]
+  #   - [4, 5, 6, plus]
+  #   - [1, 2, 3, enter]
+  #   - [0, 0, dot, enter]
+
+profiles:
+  # Every profile inherits from `default` unless it sets `extends:`.
+  default:
+    description: System macros, available everywhere
+    bindings:
+      "0+1": {keys: prevtrack, label: "⏮ Prev"}
+      "0+2": {keys: playpause, label: "⏯ Play"}
+      "0+3": {keys: nexttrack, label: "⏭ Next"}
+      "0+4": {keys: volumedown, label: "Vol -"}
+      "0+5": {keys: mute, label: "Mute"}
+      "0+6": {keys: volumeup, label: "Vol +"}
+      "0+7": {keys: "mod+c", label: Copy}
+      "0+8": {keys: "mod+v", label: Paste}
+      "0+9": {keys: "mod+z", label: Undo}
+      "0+enter": {python: "demo_macros:clipboard_timestamp", label: Timestamp}
+      "0+dot": {profile: null, label: Auto profile}
+      "0+plus": {profile: video, label: Pin video}
+      "enter:hold": {keys: "mod+s", label: Save}
+
+  code:
+    description: VS Code / JetBrains
+    match:
+      app: [code, Code.exe, com.microsoft.VSCode, idea64.exe, pycharm64.exe, idea, pycharm]
+    bindings:
+      "0+1": {keys: "mod+shift+p", label: Palette}
+      "0+2": {keys: "mod+p", label: Go to file}
+      "0+3": {keys: f5, label: Debug}
+      "0+4": {keys: "mod+grave", label: Terminal}
+      "0+5": {keys: "mod+slash", label: Comment}
+      "0+6": {keys: "shift+alt+f", label: Format}
+      "1+2": {keys: "mod+k mod+s", label: Save all}
+      "4+5": {shell: "git pull --rebase", wait: true, label: git pull}
+
+  browser:
+    description: Chrome / Firefox / Edge / Safari
+    match:
+      app: [chrome, chrome.exe, firefox, firefox.exe, msedge.exe, com.google.Chrome, org.mozilla.firefox, com.apple.Safari]
+    bindings:
+      "0+1": {keys: "alt+left", label: Back}
+      "0+3": {keys: "alt+right", label: Forward}
+      "0+2": {keys: "mod+t", label: New tab}
+      "0+4": {keys: "ctrl+shift+tab", label: Prev tab}
+      "0+6": {keys: "ctrl+tab", label: Next tab}
+      "0+5": {keys: "mod+w", label: Close tab}
+      "0+8": {keys: "mod+shift+t", label: Reopen}
+
+  terminal:
+    description: Terminals
+    match:
+      app: [WindowsTerminal.exe, gnome-terminal-server, konsole, kitty, alacritty, wezterm-gui, com.apple.Terminal, com.googlecode.iterm2]
+    bindings:
+      "0+1": {type: "git status\n", label: git status}
+      "0+2": {type: "git log --oneline -15\n", label: git log}
+      "0+3": {keys: "ctrl+c", label: Interrupt}
+      "0+4": {type: "cd ..\n", label: cd ..}
+
+  video:
+    description: DaVinci Resolve / Premiere
+    match:
+      app: [Resolve.exe, resolve, Adobe Premiere Pro.exe, com.blackmagic-design.DaVinciResolve]
+    bindings:
+      "0+1": {keys: j, label: Rew}
+      "0+2": {keys: k, label: Stop}
+      "0+3": {keys: l, label: Fwd}
+      "0+4": {keys: i, label: In}
+      "0+5": {keys: b, label: Blade}
+      "0+6": {keys: o, label: Out}
+      "0+7": {keys: "mod+b", label: Split}
+      "0+8": {keys: m, label: Marker}
+      "0+9": {keys: "shift+delete", label: Ripple del}
+      "1+3": {sequence: [{keys: i}, {delay: 40}, {keys: o}], label: In+Out}
+
+  streaming:
+    description: Active whenever OBS is running and nothing more specific matched
+    match:
+      process_running: [obs64, obs]
+    bindings:
+      "0+7": {http: {url: "http://127.0.0.1:4455/scene/next", method: POST}, label: Next scene}
